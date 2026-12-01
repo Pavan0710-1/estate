@@ -4,7 +4,8 @@ export default defineConfig({
   testDir:'./e2e',
   fullyParallel:true,
   workers:2,
-  reporter:'list',
+  retries:process.env.CI ? 1 : 0,
+  reporter:process.env.GITHUB_ACTIONS ? [['list'],['github']] : 'list',
   use:{
     baseURL:'http://127.0.0.1:4173/estate/',
     reducedMotion:'reduce',
