@@ -21,7 +21,7 @@ const navigation = [['Buy','buy'],['Rent','rent'],['Sold','sold'],['Developments
 const footerLinks = [...navigation,['Luxury','luxury'],['Leased','leased'],['Our agents','agents'],['Suburb guides','suburbs'],['Appraisal','appraisal'],['Inspections','inspections'],['Contact & FAQs','contact']];
 export const brand = () => `<a class="brand" href="${href()}" aria-label="ESTATE home">ESTATE<span>.</span></a>`;
 export const header = (route) => `<div class="demo-strip">A PORTFOLIO DEMONSTRATION BY <a href="${site.portfolio}">PAVANP ${icon('diagonal',11)}</a></div>
-<header class="site-header ${route ? '' : 'on-hero'}"><div class="header-inner">${brand()}
+<header class="site-header"><div class="header-inner">${brand()}
 <nav class="main-nav" id="main-nav" aria-label="Main navigation">${navigation.map(([label,url])=>`<a href="${href(url)}" ${route===url?'aria-current="page"':''}>${label}</a>`).join('')}</nav>
 <div class="header-actions"><a class="icon-button saved-header" href="${href('saved')}" aria-label="Saved properties">${icon('heart')}<span data-saved-count></span></a><a class="header-contact" href="${href('contact')}">Get in touch ${icon('diagonal',14)}</a><button class="icon-button menu-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Open navigation">${icon('menu')}</button></div></div></header>`;
 export const footer = () => `<footer class="site-footer"><div class="wrap footer-main"><div>${brand()}<p>Considered property.<br>Connected to place.</p></div><nav aria-label="Footer navigation">${footerLinks.map(([label,url])=>`<a href="${href(url)}">${label}</a>`).join('')}</nav><div class="portfolio"><span class="eyebrow">DESIGNED &amp; DEVELOPED BY PAVANP</span><p>ESTATE is a demonstration. All listings and agents are fictional.</p><a href="${site.portfolio}">Want a website like this? ${icon('diagonal',15)}</a></div></div><div class="wrap footer-bottom"><span>ESTATE · Sydney, Australia</span><a href="${href('management')}">Listing management</a></div></footer>`;
@@ -36,20 +36,27 @@ export const cards = (rows) => rows.map(card).join('');
 
 export function home() {
   const featured = properties.filter((p)=>p.featured && ['sale','rent','development'].includes(p.status));
+  const cover = properties.find(p=>p.id===site.coverProperty);
   return `<section class="hero" aria-labelledby="hero-title">
-    <div class="hero-image"><picture><source media="(max-width: 720px)" srcset="${media('hero-mobile')}">${image('hero','Contemporary Australian sandstone and timber house beside an infinity pool at dusk',true)}</picture></div>
-    <div class="hero-overlay"></div>
-    <div class="wrap hero-inner">
-      <div class="hero-copy"><span class="eyebrow"><i></i> SYDNEY · AUSTRALIA</span><h1 id="hero-title">Spaces worth<br><em>coming home to.</em></h1><p>Considered homes in some of Sydney’s most<br class="desktop-break"> distinctive neighbourhoods.</p></div>
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <span class="eyebrow"><i></i> PROPERTY IN SYDNEY, AUSTRALIA</span>
+        <h1 id="hero-title">Spaces worth <em>coming home to.</em></h1>
+        <p>Discover architecturally distinctive homes across Sydney’s harbour, coast and inner east.</p>
+      </div>
       <form class="home-search" aria-label="Property search">
         <div class="search-modes" aria-label="Property market"><button type="button" data-home-mode="buy" aria-pressed="true">Buy</button><button type="button" data-home-mode="rent" aria-pressed="false">Rent</button><input type="hidden" name="market" value="buy"></div>
-        <label>${icon('pin',18)}<span class="sr-only">Suburb or postcode</span><input name="q" placeholder="Suburb or postcode" autocomplete="off"></label>
-        <button class="search-submit" type="submit">${icon('search',18)}<span>Search</span></button>
+        <div class="search-fields"><label>${icon('pin',19)}<span class="sr-only">Suburb or postcode</span><input name="q" placeholder="Suburb or postcode" autocomplete="off"></label>
+        <button class="search-submit" type="submit"><span>Search</span>${icon('arrow',18)}</button></div>
       </form>
-      <div class="hero-footer"><a href="#featured" class="scroll-link">${icon('down',15)} <span>SCROLL TO EXPLORE</span></a><a class="hero-caption" href="${href('property/the-sandstone-house')}"><span>THE SANDSTONE HOUSE <small>MOSMAN, NSW</small></span>${icon('diagonal',16)}</a></div>
+      <a href="#featured" class="scroll-link">${icon('down',16)} Explore the collection</a>
     </div>
+    <figure class="hero-figure">
+      <div class="hero-image"><picture><source media="(max-width: 720px)" srcset="${media(site.cover+'-mobile')}">${image(site.cover,'Sandstone home with a reflecting pool and native garden in Sydney',true)}</picture></div>
+      ${cover ? `<figcaption><a class="hero-caption" href="${href('property/'+cover.id)}"><span><small>${e(cover.suburb)} · NSW ${e(cover.postcode)}</small>${e(cover.title)}</span>${icon('diagonal',18)}</a></figcaption>` : ''}
+    </figure>
   </section>
   <section class="featured section wrap" id="featured"><div class="section-heading"><div><span class="eyebrow"><i></i> THE COLLECTION</span><h2>Featured <em>properties.</em></h2></div>${link('View all properties','buy')}</div><div class="property-grid">${cards(featured)}</div></section>
-  <section class="editorial reveal"><div class="editorial-image">${image('terrace','Victorian terrace on a Sydney street')}</div><div class="editorial-copy"><span class="eyebrow"><i></i> SYDNEY NEIGHBOURHOODS</span><h2>A sense<br>of <em>place.</em></h2><p>From harbour headlands to streets of Victorian terraces, explore the Sydney neighbourhoods behind our collection.</p>${link('Explore suburb guides','suburbs')}</div></section>
-  <section class="section wrap"><div class="section-heading"><div><span class="eyebrow"><i></i> PROPERTY APPRAISALS</span><h2>Considering <em>a move?</em></h2></div>${link('Try an appraisal request','appraisal')}</div></section>`;
+  <section class="editorial editorial-home reveal"><div class="editorial-image">${image('paddington-editorial','Victorian terrace houses on a Sydney street')}</div><div class="editorial-copy"><span class="eyebrow"><i></i> SYDNEY NEIGHBOURHOODS</span><h2>A sense of <em>place.</em></h2><p>From harbour headlands to streets of Victorian terraces, explore the Sydney neighbourhoods behind our collection.</p>${link('Explore suburb guides','suburbs')}</div></section>
+  <section class="section wrap home-appraisal"><div class="section-heading"><div><span class="eyebrow"><i></i> PROPERTY APPRAISALS</span><h2>Considering <em>a move?</em></h2></div>${link('Try an appraisal request','appraisal')}</div></section>`;
 }

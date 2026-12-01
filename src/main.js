@@ -1,8 +1,8 @@
 import '@fontsource-variable/manrope/wght.css';
-import '@fontsource-variable/playfair-display/wght.css';
-import '@fontsource-variable/playfair-display/wght-italic.css';
+import '@fontsource-variable/bodoni-moda/wght.css';
+import '@fontsource-variable/bodoni-moda/wght-italic.css';
 import './style.css';
-import { base, href, media } from './config.js';
+import { base, href } from './config.js';
 import { properties, suburbs, estimate, money } from './model.js';
 import { header, footer, home, e, image, icon, link } from './ui.js';
 import { catalog, collections, comparison, floorPlan, listing, renderResults } from './catalog.js';

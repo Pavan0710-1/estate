@@ -5,6 +5,8 @@ export const site = {
   repository: 'https://github.com/Pavan0710-1/estate',
   branch: 'main',
   region: 'Sydney, Australia',
+  cover: 'sandstone-editorial',
+  coverProperty: 'the-sandstone-house',
   description: 'A Sydney real estate demonstration designed and developed by PAVANP.',
 };
 export const base = import.meta.env?.BASE_URL || globalThis.process?.env.ESTATE_BASE || '/estate/';

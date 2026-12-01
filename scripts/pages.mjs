@@ -27,13 +27,13 @@ for (const p of properties) {
       p.inspections.some(i=>!i.day||!i.time)) throw new Error('Invalid property data: '+p.id);
   await Promise.all([p.image,...p.gallery].map(asset));
 }
-await Promise.all(suburbs.map(suburb=>asset(suburb.image)));
+await Promise.all([...suburbs.map(suburb=>suburb.image),site.cover,site.cover+'-mobile','paddington-editorial'].map(asset));
 
 const template = await readFile('dist/index.html','utf8');
 const assetBase = process.env.ESTATE_BASE || '/estate/';
 const usingOrigin = new URL(process.env.ESTATE_ORIGIN || site.domain).origin;
 const pageUrl = (path) => new URL(assetBase + (path ? path+'/' : ''),usingOrigin).href;
-const routes = new Map([['',{title:'ESTATE — Spaces worth coming home to', body:home()}]]);
+const routes = new Map([['',{title:'ESTATE — Spaces worth coming home to', body:home(),photo:site.cover}]]);
 for (const [mode,[label,,description]] of Object.entries(collections)) {
   routes.set(mode,{title:label+' | ESTATE',description,body:catalog(mode)});
 }
