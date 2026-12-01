@@ -23,6 +23,9 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - name: Record the published revision
+        if: github.event_name != 'pull_request'
+        run: printf '%s\n' "$GITHUB_SHA" > dist/build.txt
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
         with:
@@ -43,3 +46,25 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v4
         id: deployment
+      - name: Verify the public GitHub Pages address
+        env:
+          PAGES_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          site="${PAGES_URL/#http:/https:}"
+          site="${site%/}/"
+          for attempt in {1..12}; do
+            if curl -fsSL --proto '=https' --max-time 10 "${site}build.txt?v=${GITHUB_SHA}" -o build.txt &&
+               grep -Fxq "$GITHUB_SHA" build.txt &&
+               curl -fsSL --proto '=https' --max-time 10 "$site" -o index.html &&
+               grep -Fq 'Spaces worth coming home to' index.html &&
+               curl -fsSL --proto '=https' --max-time 10 "${site}buy/" -o buy.html &&
+               grep -Fq 'For sale | ESTATE' buy.html; then
+              echo "::notice title=Public site verified::${site}"
+              printf 'Verified the homepage and Buy page on the public site at %s\n' "$site" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error title=GitHub Pages access check failed::Unable to read the current revision and both pages at ${site}"
+          exit 1
