@@ -21,7 +21,7 @@ Vite prints the development address. Open its `/estate/` path. Playwright runs t
 
 In this repository, open [Settings → Pages](https://github.com/Pavan0710-1/estate/settings/pages) and select **GitHub Actions** as the source if it has not already been enabled. Enable Actions in the repository if needed. The [Build and publish ESTATE](https://github.com/Pavan0710-1/estate/actions/workflows/pages.yml) workflow tests and builds pull requests. A push to `main` or a manual run from `main` builds, tests, and deploys to Pages. The intended site address is [pavan0710-1.github.io/estate](https://pavan0710-1.github.io/estate/). Pages requires a repository plan and visibility that support GitHub Pages.
 
-For a new Pages project, set `ESTATE_BASE` to the repository path with leading and trailing slashes when building, such as `/new-repository/`. Set `ESTATE_ORIGIN` for the new site origin, and update the repository, branch, portfolio and site details in `src/config.js`. Set the build environment in the corresponding GitHub workflow. No API keys, backend service, subscriptions, or DNS changes are needed for this demonstration.
+The publishing workflow reads the domain and path from GitHub Pages before building. For a custom subdomain, save it under **Settings → Pages → Custom domain**, then add a CNAME at the DNS provider pointing that subdomain to the account’s `github.io` hostname. When GitHub's DNS check passes, rerun the workflow from `main` and enable **Enforce HTTPS** when available. For a manual build, set `ESTATE_BASE` to the hosting path with leading and trailing slashes (or `/` for the root) and `ESTATE_ORIGIN` to the site origin. No API keys, backend service, or subscriptions are needed.
 
 ## Manage the collection
 

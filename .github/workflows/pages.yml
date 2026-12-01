@@ -12,12 +12,27 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
+      - name: Read the GitHub Pages address
+        if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@v5
+        id: pages
+      - name: Set the site origin and path
+        if: github.event_name != 'pull_request'
+        env:
+          PAGES_PATH: ${{ steps.pages.outputs.base_path }}
+          PAGES_ORIGIN: ${{ steps.pages.outputs.origin }}
+        run: |
+          printf 'ESTATE_BASE=%s/\n' "${PAGES_PATH%/}" >> "$GITHUB_ENV"
+          printf 'ESTATE_ORIGIN=%s\n' "${PAGES_ORIGIN/#http:/https:}" >> "$GITHUB_ENV"
       - run: npm ci
       - run: npm test
       - run: npm run build
