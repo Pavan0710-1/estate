@@ -236,8 +236,10 @@ dialog h2{font-size:clamp(1.75rem,4vw,3rem);margin:0 40px 12px 0}
 .compare-tray,#notice:not(:empty){position:fixed;z-index:5;right:12px;bottom:12px;background:#292e21;color:#fff;padding:6px 12px;box-shadow:0 4px 14px #0003;font-size:.8rem}
 .compare-tray{display:flex;align-items:center;gap:11px}
 #notice:not(:empty){bottom:67px;max-width:calc(100% - 24px);padding:10px 12px}
-@view-transition{navigation:auto}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.23s}
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:.23s}
+}
 @media (max-width:950px){
   .header-inner{gap:12px}
   .main-nav{gap:16px}
