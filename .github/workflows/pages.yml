@@ -81,5 +81,11 @@ jobs:
             fi
             sleep 5
           done
+          hostname="${site#https://}"
+          hostname="${hostname%%/*}"
+          if ! getent ahosts "$hostname" > /dev/null; then
+            echo "::error title=GitHub Pages DNS lookup failed::${hostname} did not resolve from the GitHub Actions runner."
+            exit 1
+          fi
           echo "::error title=GitHub Pages access check failed::Unable to read the current revision and both pages at ${site}"
           exit 1

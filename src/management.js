@@ -6,6 +6,7 @@ import { e, icon, intro } from './ui.js';
 const properties = [
  ['id','Listing ID','id'],['title','Listing title'],['address','Address'],['suburb','Suburb'],['postcode','Postcode','postcode'],['status','Availability / status','status'],
  ['type','Property type'],['price','Price (weekly for rentals)','number'],['beds','Bedrooms','number'],['baths','Bathrooms','number'],['parking','Parking','number'],['area','Area (m²)','number'],
+ ['land','Land size in m² (optional)','optional-number'],['style','Architectural style (optional)','optional'],['lifestyle','Lifestyle tags, one per line','lines'],['materials','Materials, one per line','lines'],
  ['agent','Agent','agent'],['image','Cover WebP filename, without extension','asset'],['gallery','Gallery WebP filenames, comma separated','assets'],
  ['coordinates','Map pin, x and y percentages','coordinates'],['description','Listing description','long'],['features','Features, one per line','lines'],['amenities','Local amenities, one per line','lines'],
  ['inspections','Inspection times, one “Day | Time” per line','times'],['featured','Featured on homepage','checked'],['luxury','Include in luxury collection','checked'],
@@ -47,9 +48,9 @@ function field([key,label,type], value, existing) {
   } else {
     const validation = {
       id:'pattern="[a-z0-9]+(-[a-z0-9]+)*"', postcode:'pattern="[0-9]{4}"',
-      number:`type="number" min="${key==='price'?1:0}" step="1"`, asset:'pattern="[a-z0-9]+(-[a-z0-9]+)*"',
+      number:`type="number" min="${key==='price'?1:0}" step="1"`, 'optional-number':'type="number" min="0" step="1"', asset:'pattern="[a-z0-9]+(-[a-z0-9]+)*"',
     };
-    control = `<input name="${key}" value="${e(Array.isArray(value)?value.join(', '):value || (value===0?'0':''))}" ${type==='id' && existing?'readonly':''} ${validation[type] || ''} required>`;
+    control = `<input name="${key}" value="${e(Array.isArray(value)?value.join(', '):value || (value===0?'0':''))}" ${type==='id' && existing?'readonly':''} ${validation[type] || ''} ${type?.startsWith('optional')?'':'required'}>`;
   }
   return `<label>${label}${control}</label>`;
 }
@@ -63,12 +64,13 @@ export function showRecord() {
 export function applyRecord(form) {
   const {kind,id} = form.dataset;
   const formData = new FormData(form);
-  const record = {};
+  const record = {...draft[kind].find(row=>row.id===id)};
   const split = (value, separator) => value.split(separator).map(s=>s.trim()).filter(Boolean);
   for(const [key,,type] of choices[kind]) {
     const value = String(formData.get(key) ?? '').trim();
     if(type==='checked') record[key] = formData.has(key);
     else if(type==='number') record[key] = Number(value);
+    else if(type==='optional-number') record[key] = value===''?null:Number(value);
     else if(type==='lines') record[key] = split(value,'\n');
     else if(type==='assets') record[key] = split(value,',');
     else if(type==='coordinates') record[key] = split(value,',').map(Number);

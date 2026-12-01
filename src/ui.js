@@ -17,46 +17,68 @@ export const link = (label, to, cls = 'text-link') => `<a class="${cls}" href="$
 export const image = (name, alt, eager = false) => `<img src="${media(name)}" alt="${e(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
 export const intro = (eyebrow,title,body='') => `<header class="page-intro wrap"><span class="eyebrow"><i></i>${eyebrow}</span><h1>${title}</h1>${body ? `<p>${body}</p>` : ''}</header>`;
 
-const navigation = [['Buy','buy'],['Rent','rent'],['Sold','sold'],['Developments','developments'],['About','about']];
-const footerLinks = [...navigation,['Luxury','luxury'],['Leased','leased'],['Our agents','agents'],['Suburb guides','suburbs'],['Appraisal','appraisal'],['Inspections','inspections'],['Contact & FAQs','contact']];
+const navigation = [['Buy','buy'],['Rent','rent'],['Sold','sold'],['Developments','developments'],['Finder','finder'],['About','about']];
+const footerLinks = [...navigation,['Luxury','luxury'],['Mortgage calculator','mortgage'],['Leased','leased'],['Our agents','agents'],['Suburb guides','suburbs'],['Appraisal','appraisal'],['Inspections','inspections'],['Contact & FAQs','contact']];
 export const brand = () => `<a class="brand" href="${href()}" aria-label="ESTATE home">ESTATE<span>.</span></a>`;
 export const header = (route) => `<div class="demo-strip">A PORTFOLIO DEMONSTRATION BY <a href="${site.portfolio}">PAVANP ${icon('diagonal',11)}</a></div>
 <header class="site-header"><div class="header-inner">${brand()}
 <nav class="main-nav" id="main-nav" aria-label="Main navigation">${navigation.map(([label,url])=>`<a href="${href(url)}" ${route===url?'aria-current="page"':''}>${label}</a>`).join('')}</nav>
 <div class="header-actions"><a class="icon-button saved-header" href="${href('saved')}" aria-label="Saved properties">${icon('heart')}<span data-saved-count></span></a><a class="header-contact" href="${href('contact')}">Get in touch ${icon('diagonal',14)}</a><button class="icon-button menu-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Open navigation">${icon('menu')}</button></div></div></header>`;
-export const footer = () => `<footer class="site-footer"><div class="wrap footer-main"><div>${brand()}<p>Considered property.<br>Connected to place.</p></div><nav aria-label="Footer navigation">${footerLinks.map(([label,url])=>`<a href="${href(url)}">${label}</a>`).join('')}</nav><div class="portfolio"><span class="eyebrow">DESIGNED &amp; DEVELOPED BY PAVANP</span><p>ESTATE is a demonstration. All listings and agents are fictional.</p><a href="${site.portfolio}">Want a website like this? ${icon('diagonal',15)}</a></div></div><div class="wrap footer-bottom"><span>ESTATE · Sydney, Australia</span><a href="${href('management')}">Listing management</a></div></footer>`;
+export const footer = () => `<footer class="site-footer"><div class="wrap footer-main"><div>${brand()}<p>Considered property.<br>Connected to place.</p></div><nav aria-label="Footer navigation">${footerLinks.map(([label,url])=>`<a href="${href(url)}">${label}</a>`).join('')}</nav><div class="portfolio"><span class="eyebrow">DESIGNED &amp; DEVELOPED BY PAVANP</span><p>ESTATE is a demonstration. All listings and agents are fictional.</p><a href="${site.portfolio}">Imagine this experience for your property business. ${icon('diagonal',15)}</a></div></div><div class="wrap footer-bottom"><span>ESTATE · Sydney, Australia</span><a href="${href('management')}">Listing management</a></div></footer>`;
 
 export function stats(p) {
   return `<span class="property-stats">${[['bed',p.beds,'bedrooms'],['bath',p.baths,'bathrooms'],['car',p.parking,'parking spaces']].map(([symbol,n,label])=>`<span title="${label}">${icon(symbol,18)}<span aria-label="${n} ${label}">${n}</span></span>`).join('')}</span>`;
 }
 export function card(p) {
-  return `<article class="property-card"><div class="card-image"><a href="${href('property/'+p.id)}" aria-label="View ${e(p.title)}">${image(p.image,p.title)}</a><span class="status-tag">${statuses[p.status]}</span><button class="icon-button card-save" data-save="${p.id}" aria-pressed="false" aria-label="Save ${e(p.title)}">${icon('heart',19)}</button></div><div class="card-copy"><span class="eyebrow">${e(p.suburb)} NSW ${p.postcode}</span><h3><a href="${href('property/'+p.id)}">${e(p.title)}</a></h3><p>${e(p.address)}</p><div class="card-bottom">${stats(p)}<strong>${price(p)}</strong></div><button class="compare-button" data-compare="${p.id}" aria-pressed="false">${icon('compare',15)} <span>Compare</span></button></div></article>`;
+  return `<article class="property-card"><div class="card-image"><a style="--estate-transition:estate-${p.id}" href="${href('property/'+p.id)}" aria-label="View ${e(p.title)}">${image(p.image,p.title)}</a><span class="status-tag">${statuses[p.status]}</span><button class="icon-button card-save" data-save="${p.id}" aria-pressed="false" aria-label="Save ${e(p.title)}">${icon('heart',19)}</button></div><div class="card-copy"><span class="eyebrow">${e(p.suburb)} NSW ${p.postcode}</span><h3><a href="${href('property/'+p.id)}">${e(p.title)}</a></h3><p>${e(p.address)}</p><div class="card-bottom">${stats(p)}<strong>${price(p)}</strong></div><button class="compare-button" data-compare="${p.id}" aria-pressed="false">${icon('compare',15)} <span>Compare</span></button></div></article>`;
 }
 export const cards = (rows) => rows.map(card).join('');
 
 export function home() {
-  const featured = properties.filter((p)=>p.featured && ['sale','rent','development'].includes(p.status));
-  const cover = properties.find(p=>p.id===site.coverProperty);
-  return `<section class="hero" aria-labelledby="hero-title">
-    <div class="hero-inner">
-      <div class="hero-copy">
-        <span class="eyebrow"><i></i> PROPERTY IN SYDNEY, AUSTRALIA</span>
-        <h1 id="hero-title">Spaces worth <em>coming home to.</em></h1>
-        <p>Discover architecturally distinctive homes across Sydney’s harbour, coast and inner east.</p>
+  const featured = properties.filter(p=>p.featured && ['sale','rent','development'].includes(p.status));
+  return `<div class="estate-home">
+  <section class="hero journey" aria-labelledby="hero-title">
+    <div class="journey-sticky">
+      <div class="journey-image"><picture><source media="(max-width: 670px)" srcset="${media(site.cover+'-mobile')}">${image(site.cover,'A conceptual sandstone residence beside Sydney Harbour',true)}</picture></div>
+      <div class="journey-model" data-home-model aria-hidden="true"></div>
+      <div class="journey-scrim"></div>
+      <div class="journey-inner">
+        <div class="journey-text">
+          <span class="eyebrow">Sydney, Australia <i></i> Property &amp; architecture</span>
+          <h1 id="hero-title">Spaces worth <em>coming home to.</em></h1>
+          <p>Distinctive homes, from harbour headlands to the streets of Sydney’s inner east.</p>
+          <a href="#discovery" class="button journey-cta">Find a property ${icon('arrow',19)}</a>
+        </div>
+        <div class="journey-base"><a class="journey-scroll" href="#the-approach">${icon('down',18)}<span>Scroll to approach</span></a>
+          <div class="journey-caption"><span data-journey-caption>Discover · The Sandstone House</span><button type="button" data-home-render aria-pressed="false">Enter 3D view</button></div>
+        </div>
       </div>
-      <form class="home-search" aria-label="Property search">
-        <div class="search-modes" aria-label="Property market"><button type="button" data-home-mode="buy" aria-pressed="true">Buy</button><button type="button" data-home-mode="rent" aria-pressed="false">Rent</button><input type="hidden" name="market" value="buy"></div>
-        <div class="search-fields"><label>${icon('pin',19)}<span class="sr-only">Suburb or postcode</span><input name="q" placeholder="Suburb or postcode" autocomplete="off"></label>
-        <button class="search-submit" type="submit"><span>Search</span>${icon('arrow',18)}</button></div>
-      </form>
-      <a href="#featured" class="scroll-link">${icon('down',16)} Explore the collection</a>
+      <noscript><p class="sr-only">Architectural photograph shown. The interactive model requires JavaScript.</p></noscript>
     </div>
-    <figure class="hero-figure">
-      <div class="hero-image"><picture><source media="(max-width: 720px)" srcset="${media(site.cover+'-mobile')}">${image(site.cover,'Sandstone home with a reflecting pool and native garden in Sydney',true)}</picture></div>
-      ${cover ? `<figcaption><a class="hero-caption" href="${href('property/'+cover.id)}"><span><small>${e(cover.suburb)} · NSW ${e(cover.postcode)}</small>${e(cover.title)}</span>${icon('diagonal',18)}</a></figcaption>` : ''}
-    </figure>
+    <div id="the-approach" class="approach-anchor" aria-hidden="true"></div>
   </section>
-  <section class="featured section wrap" id="featured"><div class="section-heading"><div><span class="eyebrow"><i></i> THE COLLECTION</span><h2>Featured <em>properties.</em></h2></div>${link('View all properties','buy')}</div><div class="property-grid">${cards(featured)}</div></section>
-  <section class="editorial editorial-home reveal"><div class="editorial-image">${image('paddington-editorial','Victorian terrace houses on a Sydney street')}</div><div class="editorial-copy"><span class="eyebrow"><i></i> SYDNEY NEIGHBOURHOODS</span><h2>A sense of <em>place.</em></h2><p>From harbour headlands to streets of Victorian terraces, explore the Sydney neighbourhoods behind our collection.</p>${link('Explore suburb guides','suburbs')}</div></section>
-  <section class="section wrap home-appraisal"><div class="section-heading"><div><span class="eyebrow"><i></i> PROPERTY APPRAISALS</span><h2>Considering <em>a move?</em></h2></div>${link('Try an appraisal request','appraisal')}</div></section>`;
+  <section class="architecture-story wrap">
+    <div class="architecture-copy"><span class="eyebrow"><i></i> The Sandstone House · Mosman</span>
+      <h2>Built around <em>the light.</em></h2><p>Deep sandstone walls shelter the entry. Bronze-framed glazing opens the living spaces to the pool and garden. A shallow roof extends the shade as the sun moves across the terrace.</p>
+      <div class="architecture-links"><button class="button" data-residence data-property="${site.coverProperty}">Explore the Residence ${icon('diagonal',17)}</button>${link('Read the property story','property/'+site.coverProperty)}</div>
+    </div>
+    <figure class="architecture-drawing"><div class="drawing-grid"><div class="drawing-elevation"><span></span><span></span><span></span><span></span></div></div><figcaption><span>North elevation</span><span>Concept sketch · Not to scale</span></figcaption></figure>
+  </section>
+  <section class="interior-story" data-mask-scene>
+    <figure class="interior-figure">${image('residence-interior','Concept interior with an oak ceiling, sandstone wall and harbour outlook')}</figure>
+    <div class="interior-copy"><span class="eyebrow">Interiors</span><h2>Outlook, <em>framed.</em></h2><p>Oak overhead, honed stone underfoot, and the garden just beyond the glass.</p><button class="text-link" data-residence data-studio data-property="${site.coverProperty}">Make It Yours ${icon('arrow',17)}</button></div>
+  </section>
+  <section class="lifestyle-story wrap"><figure data-mask-scene>${image('paddington-editorial','Victorian terraces along a tree-lined Sydney street')}</figure>
+    <div><span class="eyebrow"><i></i> Sydney neighbourhoods</span><h2>A sense <em>of place.</em></h2><p>Take the harbour path in Mosman or look up at the ironwork along a Paddington street. The place around a home shapes how you live in it.</p>${link('Explore neighbourhoods','suburbs')}</div>
+  </section>
+  <section class="selection-story" id="discovery">
+    <div class="wrap"><div class="section-heading"><div><span class="eyebrow"><i></i> The property collection</span><h2>Find your <em>setting.</em></h2></div>${link('Browse all properties','buy')}</div>
+    <form class="home-search" aria-label="Property search">
+      <div class="search-modes" aria-label="Property market"><button type="button" data-home-mode="buy" aria-pressed="true">Buy</button><button type="button" data-home-mode="rent" aria-pressed="false">Rent</button><input type="hidden" name="market" value="buy"></div>
+      <div class="search-fields"><label>${icon('pin',19)}<span class="sr-only">Suburb or postcode</span><input name="q" placeholder="Suburb or postcode" autocomplete="off"></label><button class="search-submit" type="submit"><span>Search</span>${icon('arrow',18)}</button></div>
+    </form>
+    <div class="editorial-index">${featured.map(p=>`<article class="editorial-listing"><a href="${href('property/'+p.id)}"><span class="editorial-thumb" style="--estate-transition:estate-${p.id}">${image(p.image,p.title)}</span><span><small>${e(p.suburb)} · ${e(p.type)}</small><strong>${e(p.title)}</strong><span>${price(p)}</span></span>${icon('diagonal',23)}</a></article>`).join('')}</div></div>
+  </section>
+  <section class="finder-story wrap"><div><span class="eyebrow"><i></i> Your next home</span><h2>Begin with <em>how you live.</em></h2><p>Set a budget, choose what matters day to day and see why a home makes your shortlist.</p></div><div>${link('Start the property finder','finder','button')}${link('Explore a consultation','contact')}</div></section>
+  </div>`;
 }

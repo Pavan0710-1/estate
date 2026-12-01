@@ -5,6 +5,9 @@ import { agents, properties, statuses, suburbs } from '../src/model.js';
 import { catalog, collections, comparison, listing } from '../src/catalog.js';
 import { management } from '../src/management.js';
 import { missing, standard } from '../src/pages.js';
+import { finder } from '../src/finder.js';
+import { mortgagePage } from '../src/finance.js';
+import { floors } from '../src/residence-data.js';
 import { e, footer, header, home } from '../src/ui.js';
 
 const ids = (rows) => rows.map(({id})=>id);
@@ -24,16 +27,19 @@ for (const p of properties) {
       !Object.hasOwn(statuses,p.status) || !ids(agents).includes(p.agent) || !Number.isSafeInteger(p.price) || p.price < 1 ||
       counts.some(key=>!Number.isSafeInteger(p[key])||p[key]<0) || !p.gallery.length ||
       p.coordinates.length!==2 || p.coordinates.some(n=>!Number.isFinite(n)||n<0||n>100) ||
+      (p.land!=null&&(!Number.isSafeInteger(p.land)||p.land<0)) ||
+      ['lifestyle','materials'].some(key=>p[key]!=null&&(!Array.isArray(p[key])||p[key].some(value=>typeof value!=='string'))) ||
       p.inspections.some(i=>!i.day||!i.time)) throw new Error('Invalid property data: '+p.id);
   await Promise.all([p.image,...p.gallery].map(asset));
 }
-await Promise.all([...suburbs.map(suburb=>suburb.image),site.cover,site.cover+'-mobile','paddington-editorial'].map(asset));
+await Promise.all([...suburbs.map(suburb=>suburb.image),site.cover,site.cover+'-mobile','paddington-editorial',...floors.flatMap(f=>f.rooms.map(room=>room.photo))].map(asset));
 
 const template = await readFile('dist/index.html','utf8');
 const assetBase = process.env.ESTATE_BASE || '/estate/';
 const usingOrigin = new URL(process.env.ESTATE_ORIGIN || site.domain).origin;
 const pageUrl = (path) => new URL(assetBase + (path ? path+'/' : ''),usingOrigin).href;
-const routes = new Map([['',{title:'ESTATE — Spaces worth coming home to', body:home(),photo:site.cover}]]);
+const routes = new Map([['',{title:'ESTATE — Spaces worth coming home to', body:home(),photo:site.cover}],
+  ['finder',{title:'Property finder | ESTATE',body:finder()}],['mortgage',{title:'Mortgage calculator | ESTATE',body:mortgagePage()}]]);
 for (const [mode,[label,,description]] of Object.entries(collections)) {
   routes.set(mode,{title:label+' | ESTATE',description,body:catalog(mode)});
 }
@@ -58,7 +64,7 @@ function html(path,{title,description=site.description,body,photo='hero',noindex
     .replace(/(name="description"|property="og:description") content="[^"]*"/g,(_match,attribute)=>attribute+' content="'+e(description)+'"')
     .replace(/property="og:title" content="[^"]*"/,()=>`property="og:title" content="${e(title)}"`)
     .replace('</head>',()=>head.join('\n')+'\n</head>')
-    .replace('<div id="app"></div>',()=>`<div id="app">${header(route)}<main id="main" tabindex="-1">${body}</main>${footer()}</div>`);
+    .replace('<div id="app"></div>',()=>`<div id="app" data-page="${e(path)}">${header(route)}<main id="main" tabindex="-1">${body}</main>${footer()}</div>`);
 }
 
 for (const [route,data] of routes) {

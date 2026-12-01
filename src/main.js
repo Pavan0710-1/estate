@@ -2,11 +2,15 @@ import '@fontsource-variable/manrope/wght.css';
 import '@fontsource-variable/bodoni-moda/wght.css';
 import '@fontsource-variable/bodoni-moda/wght-italic.css';
 import './style.css';
+import './flagship.css';
 import { base, href } from './config.js';
-import { properties, suburbs, estimate, money } from './model.js';
+import { properties } from './model.js';
 import { header, footer, home, e, image, icon, link } from './ui.js';
-import { catalog, collections, comparison, floorPlan, listing, renderResults } from './catalog.js';
-import { demoForm, missing, setupForm, standard, submitDemo, updateTimes } from './pages.js';
+import { catalog, collections, comparison, filterUrl, listing, renderResults, restoreFilters } from './catalog.js';
+import { bookingStep, demoForm, missing, setupForm, standard, submitDemo, updateTimes } from './pages.js';
+import { connectResidence, planClick, residenceMarkup } from './experiences.js';
+import { calculate, mortgagePage } from './finance.js';
+import { finder, initialiseFinder, resetFinder, saveFinder, showFinder, syncFinderBudget } from './finder.js';
 import { applyRecord, copyContent, management, recordOptions, setupManagement, showRecord } from './management.js';
 
 const app = document.querySelector('#app');
@@ -35,14 +39,25 @@ function page() {
   if (route in collections && Object.hasOwn(collections,route)) return catalog(route);
   if (route === 'property') return property ? listing(property) : missing();
   if (route === 'compare') return comparison(state.compare);
+  if (route === 'finder') return finder();
+  if (route === 'mortgage') return mortgagePage();
   if (route === 'management') return management();
   return standard(route,subroute,state.saved,state.recent);
 }
 
-app.innerHTML = `${header(route)}<main id="main" tabindex="-1">${page()}</main>${footer()}<div id="compare-tray"></div><div id="notice" role="status" aria-live="polite"></div><dialog id="overlay" aria-labelledby="overlay-title"><div id="overlay-content"></div><button class="icon-button dialog-close" type="button" aria-label="Close dialog">${icon('close')}</button></dialog>`;
-const heading = document.querySelector('h1');
-if (route && heading) document.title = heading.textContent.trim().replace(/\.$/,'')+' | ESTATE';
-let view = 'grid';
+const currentPage=parts.join('/');
+const stateful=['saved','compare'];
+if(app.dataset.page!==currentPage||stateful.includes(route)){
+  app.innerHTML=`${header(route)}<main id="main" tabindex="-1">${page()}</main>${footer()}`;
+  const heading=app.querySelector('h1');
+  if(route&&heading)document.title=heading.textContent.trim().replace(/\.$/,'')+' | ESTATE';
+}
+app.insertAdjacentHTML('beforeend',`<div id="compare-tray"></div><div id="notice" role="status" aria-live="polite"></div><dialog id="overlay" aria-labelledby="overlay-title"><div id="overlay-content"></div><button class="icon-button dialog-close" type="button" aria-label="Close dialog">${icon('close')}</button></dialog>`);
+const params=new URLSearchParams(location.search);
+const filterForm=document.querySelector('#filters');
+if(filterForm)restoreFilters(filterForm,params);
+let view = ['list','gallery','map'].includes(params.get('view')) ? params.get('view') : 'grid';
+let galleryTouch;
 let selectedPin = '';
 let noticeTimer;
 let gallery;
@@ -68,7 +83,8 @@ function syncState() {
     ? `<aside class="compare-tray"><span>${state.compare.length} selected</span>${link('Compare properties','compare')}<button type="button" class="icon-button" data-clear-compare aria-label="Clear comparison">${icon('close',17)}</button></aside>`
     : '';
 }
-function redrawResults() {
+function redrawResults(syncUrl=false) {
+  if(syncUrl && filterForm)history.replaceState(null,'',filterUrl(filterForm,view));
   renderResults(view,selectedPin);
   syncState();
 }
@@ -89,6 +105,8 @@ const dialog = document.querySelector('#overlay');
 const modalContent = document.querySelector('#overlay-content');
 function openDialog(type, markup, origin) {
   modalSequence += 1;
+  destroyTour?.();
+  destroyTour=undefined;
   modalOrigin = origin;
   dialog.dataset.kind = type;
   modalContent.innerHTML=markup;
@@ -110,6 +128,7 @@ dialog.addEventListener('click',ev=>{
 });
 dialog.addEventListener('close',()=>{
   modalSequence += 1;
+  if(document.fullscreenElement===dialog)document.exitFullscreen().catch(()=>{});
   document.documentElement.classList.remove('modal-open');
   destroyTour?.();
   destroyTour=undefined;
@@ -118,43 +137,49 @@ dialog.addEventListener('close',()=>{
   modalOrigin=undefined;
 });
 function renderGallery() {
-  const {p,index} = gallery;
+  const {p,index,tour} = gallery;
   modalContent.querySelector('.gallery-stage').innerHTML=image(p.gallery[index],p.title+' · illustrative view '+(index+1));
   modalContent.querySelector('.gallery-counter').textContent=`${index+1} / ${p.gallery.length}`;
+  if(tour)modalContent.querySelector('[data-photo-room]').textContent=photoRoom(p,index);
   modalContent.querySelectorAll('[data-photo]').forEach((b)=>b.setAttribute('aria-pressed',Number(b.dataset.photo)===index));
 }
-function openGallery(p,index,origin) {
-  gallery={p,index};
-  openDialog('gallery',`<h2>${e(p.title)}</h2><div class="gallery-stage"></div><div class="gallery-controls"><button class="icon-button" data-step="-1" aria-label="Previous photo">${icon('back')}</button><span class="gallery-counter" aria-live="polite"></span><button class="icon-button" data-step="1" aria-label="Next photo">${icon('chevron')}</button></div><div class="gallery-thumbs">${p.gallery.map((name,i)=>`<button type="button" data-photo="${i}" aria-label="Photo ${i+1}" aria-pressed="false">${image(name,'')}</button>`).join('')}</div>`,origin);
+const photoNames={
+  'the-sandstone-house':['Arrival','Terrace at dusk','Living room','Kitchen'],
+  'tallow-house':['Coastal façade','Living room','Kitchen'],
+  'the-paddington-terrace':['Terrace façade','Kitchen','Living room'],
+};
+const photoRoom=(property,i)=>photoNames[property.id]?.[i]||`Property view ${i+1}`;
+function openGallery(p,index,origin,tour=false) {
+  gallery={p,index,tour};
+  openDialog('gallery',`<h2>${tour?'Photographic room tour':e(p.title)}</h2>${tour?`<p class="caption">Room-to-room reference photography · ${e(p.title)}</p><p data-photo-room aria-live="polite"></p>`: ''}<div class="gallery-stage"></div><div class="gallery-controls"><button class="icon-button" data-step="-1" aria-label="Previous photo">${icon('back')}</button><span class="gallery-counter" aria-live="polite"></span><button class="icon-button" data-step="1" aria-label="Next photo">${icon('chevron')}</button></div><div class="gallery-thumbs">${p.gallery.map((name,i)=>`<button type="button" data-photo="${i}" aria-label="${tour?e(photoRoom(p,i)):'Photo '+(i+1)}" aria-pressed="false">${image(name,'')}</button>`).join('')}</div>${document.fullscreenEnabled?'<button type="button" class="quiet gallery-fullscreen" data-fullscreen>Fullscreen</button>':''}`,origin);
   renderGallery();
 }
 function stepGallery(step) {
   gallery.index=(gallery.index+step+gallery.p.gallery.length)%gallery.p.gallery.length;
   renderGallery();
 }
-async function virtualTour(p,origin) {
-  const index = openDialog('tour',`<h2>Virtual tour</h2><p class="caption">${e(p.title)} · Shared illustrative 3D model. Choose a viewpoint.</p><div class="tour-stage"></div><div class="tour-controls">${['Arrival','Kitchen','Living','Overhead'].map((name,i)=>`<button type="button" class="button outline" aria-pressed="${i===0}">${name}</button>`).join('')}</div>`,origin);
+async function exploreResidence(origin) {
+  const studio='studio' in origin.dataset;
+  const sequence=openDialog('residence',residenceMarkup(studio),origin);
+  destroyTour=connectResidence(modalContent,undefined,studio,{loading:true});
+  const stage=modalContent.querySelector('.residence-stage');
+  let model;
   try {
-    const { mountTour } = await import('./tour.js');
-    if (dialog.open && modalSequence===index) destroyTour=mountTour(modalContent.querySelector('.tour-stage'),[...modalContent.querySelectorAll('.tour-controls button')]);
-  } catch {
-    if (dialog.open && modalSequence===index) {
-      modalContent.querySelector('.tour-stage').outerHTML = '<p class="caption">The 3D view needs browser WebGL support. Try the interactive plan below.</p>'+floorPlan(p);
-      modalContent.querySelector('.tour-controls').remove();
-    }
+    const {mountResidence}=await import('./architecture.js');
+    if(!dialog.open||modalSequence!==sequence)return;
+    model=mountResidence(stage,{interactive:true});
+    stage.querySelector('.residence-fallback').hidden=true;
+  } catch{
+    if(!dialog.open||modalSequence!==sequence)return;
   }
-}
-function calculate() {
-  const form = document.querySelector('#mortgage');
-  if (!form) return;
-  const result = document.querySelector('#mortgage-result');
-  if (!form.checkValidity()) {
-    result.textContent='Enter values within the indicated ranges to calculate an estimate.';
-    return;
-  }
-  const {value,deposit,rate,years,convey,duty} = Object.fromEntries([...new FormData(form)].map(([key,v])=>[key,Number(v)]));
-  const {monthly,principal} = estimate(value,deposit,rate,years);
-  result.innerHTML=`<div><span>Monthly repayments</span><strong>${money.format(monthly)}</strong></div><div><span>Estimated purchase costs</span><strong>${money.format(convey+duty)}</strong></div><div><span>Estimated cash upfront</span><strong>${money.format(value-principal+convey+duty)}</strong></div>`;
+  const currentTab=modalContent.querySelector('[data-res-tab][aria-pressed=true]').dataset.resTab;
+  destroyTour?.();
+  destroyTour=connectResidence(modalContent,model,studio,{active:currentTab});
+  stage.addEventListener('estate-webgl-lost',()=>{
+    destroyTour?.();
+    stage.querySelector('.residence-fallback').hidden=false;
+    destroyTour=connectResidence(modalContent,undefined,studio);
+  },{once:true});
 }
 async function share() {
   const url = new URL(location.pathname, location.origin).href;
@@ -186,14 +211,38 @@ app.addEventListener('click',ev=>{
   if (d.save) toggleState('saved',d.save);
   if (d.compare) toggleState('compare',d.compare);
   if ('clearCompare' in d) {save('compare',[]);syncState();announce('Comparison cleared.');}
-  if (d.view) {view=d.view;redrawResults();}
+  if (d.view) {view=d.view;redrawResults(true);}
   if (d.map) {
     selectedPin=d.map;
+    const viewport=document.querySelector('.map-viewport');
+    const oldMap=viewport.querySelector('.map');
+    const {scrollLeft,scrollTop}=viewport;
     redrawResults();
+    const nextViewport=document.querySelector('.map-viewport');
+    const nextMap=nextViewport.querySelector('.map');
+    nextMap.dataset.scale=oldMap.dataset.scale;
+    nextMap.style.width=oldMap.style.width;
+    nextViewport.scrollTo(scrollLeft,scrollTop);
     document.querySelector(`[data-map="${selectedPin}"]`)?.focus();
   }
   if (d.gallery) openGallery(properties.find(p=>p.id===d.gallery),Number(d.index),b);
-  if (d.tour) virtualTour(properties.find(p=>p.id===d.tour),b);
+  if (d.roomTour) openGallery(properties.find(p=>p.id===d.roomTour),0,b,true);
+  if ('residence' in d) exploreResidence(b);
+  if ('fullscreen' in d) {
+    const change=document.fullscreenElement===dialog?document.exitFullscreen():dialog.requestFullscreen();
+    change?.catch(()=>announce('Fullscreen is unavailable in this browser.'));
+  }
+  if (d.mapZoom!==undefined) {
+    const map=document.querySelector('#results .map');
+    const scale=Number(d.mapZoom)?Math.min(2.5,Math.max(1,Number(map.dataset.scale)*Number(d.mapZoom))):1;
+    map.dataset.scale=scale;
+    map.style.width=(scale*100)+'%';
+    if(scale===1)map.parentElement.scrollTo(0,0);
+  }
+  planClick(b);
+  if('saveFinder' in d)saveFinder(document.querySelector('#property-finder'));
+  if('bookingReview' in d)bookingStep(b.form,true);
+  if('bookingBack' in d)bookingStep(b.form,false);
   if (d.step && gallery) stepGallery(Number(d.step));
   if (d.photo !== undefined && gallery) {gallery.index=Number(d.photo);renderGallery();}
   if (d.room) {
@@ -208,26 +257,41 @@ app.addEventListener('click',ev=>{
   }
   if ('copyContent' in d) copyContent();
 });
+dialog.addEventListener('touchstart',event=>{
+  if(gallery&&event.target.closest('.gallery-stage'))galleryTouch=event.changedTouches[0].clientX;
+},{passive:true});
+dialog.addEventListener('touchend',event=>{
+  if(gallery && galleryTouch!==undefined){
+    const distance=event.changedTouches[0].clientX-galleryTouch;
+    if(Math.abs(distance)>52)stepGallery(distance<0?1:-1);
+  }
+  galleryTouch=undefined;
+},{passive:true});
+document.addEventListener('keydown',event=>{
+  const menu=document.querySelector('.menu-toggle[aria-expanded=true]');
+  if(event.key==='Escape'&&menu&&!dialog.open){menu.click();menu.focus();}
+});
 dialog.addEventListener('keydown',ev=>{
   if (!gallery || !['ArrowLeft','ArrowRight'].includes(ev.key)) return;
   ev.preventDefault();
   stepGallery(ev.key==='ArrowLeft'?-1:1);
 });
 app.addEventListener('input',ev=>{
-  if (ev.target.form?.id==='filters') redrawResults();
+  if (ev.target.form?.id==='filters') redrawResults(true);
   if (ev.target.form?.id==='mortgage') calculate();
 });
 app.addEventListener('change',ev=>{
   if (ev.target.form?.dataset.demoForm==='booking' && ev.target.name==='property') updateTimes(ev.target.form);
+  if (ev.target.form?.id==='property-finder'&&ev.target.name==='market')syncFinderBudget(ev.target.form);
   if (ev.target.id==='management-kind') recordOptions();
   if (ev.target.id==='management-record') showRecord();
 });
 app.addEventListener('reset',ev=>{
+  if(ev.target.id==='property-finder')resetFinder(ev.target);
   if (ev.target.id==='filters') {
     requestAnimationFrame(()=>{
       ev.target.elements.q.value='';
-      history.replaceState(null,'',location.pathname);
-      redrawResults();
+      redrawResults(true);
     });
   }
 });
@@ -239,6 +303,7 @@ app.addEventListener('submit',ev=>{
     location.assign(href(market)+(q.trim()?'?'+new URLSearchParams({q:q.trim()}):''));
   }
   if (form.dataset.demoForm) submitDemo(form);
+  if (form.id==='property-finder')showFinder(form);
   if (form.matches('#management-form')) applyRecord(form);
 });
 
@@ -247,4 +312,6 @@ syncState();
 calculate();
 document.querySelectorAll('[data-demo-form]').forEach(setupForm);
 if (route==='management') setupManagement();
+if(route==='finder')initialiseFinder(document.querySelector('#property-finder'));
+if(!route)import('./journey.js').then(({initJourney})=>initJourney());
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches && (!route || route==='about')) import('./motion.js').then(({initMotion})=>initMotion());

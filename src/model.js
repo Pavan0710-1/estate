@@ -17,6 +17,10 @@ export function findProperties(mode, filters = {}) {
     (!filters.market || p.status === filters.market) &&
     (!term || [p.suburb,p.postcode,p.title,p.address].some((field)=>field.toLowerCase().includes(term))) &&
     (!filters.type || p.type === filters.type) &&
+    (!filters.style || p.style === filters.style) &&
+    (!filters.lifestyle || p.lifestyle?.includes(filters.lifestyle)) &&
+    (!Number(filters.land) || (p.land ?? 0) >= Number(filters.land)) &&
+    (!Number(filters.area) || p.area >= Number(filters.area)) &&
     p.price >= (Number(filters.min) || 0) &&
     (!Number(filters.max) || p.price <= Number(filters.max)) &&
     ['beds','baths','parking'].every((key)=>p[key] >= (Number(filters[key]) || 0)) &&
@@ -34,4 +38,55 @@ export function estimate(value, depositPercent, annualRate, years) {
   const months = years * 12;
   const monthly = monthlyRate ? principal * monthlyRate / -Math.expm1(-months * Math.log1p(monthlyRate)) : principal / months;
   return { principal, monthly };
+}
+
+export const architecturalStyles = [...new Set(properties.map(p=>p.style).filter(Boolean))].sort();
+export const lifestyles = [...new Set(properties.flatMap(p=>p.lifestyle||[]))].sort();
+
+export function recommend(preferences) {
+  const candidates = findProperties(preferences.market==='rent'?'rent':'buy',{
+    q:preferences.location,max:preferences.budget,type:preferences.type,beds:preferences.beds,
+    baths:preferences.baths,parking:preferences.parking,
+  });
+  return candidates.map(property=>{
+    const reasons=[];
+    if(preferences.location)reasons.push(`Matches ${property.suburb} ${property.postcode}`);
+    if(Number(preferences.budget)>0)reasons.push('Within your budget');
+    if(Number(preferences.beds)>0)reasons.push(`${property.beds} bedrooms`);
+    const baseline=reasons.length;
+    if(preferences.style&&preferences.style===property.style)reasons.push(property.style);
+    if(preferences.lifestyle&&property.lifestyle?.includes(preferences.lifestyle))reasons.push(preferences.lifestyle);
+    const wanted=preferences.features||[];
+    reasons.push(...wanted.filter(feature=>property.features.includes(feature)));
+    if(preferences.type)reasons.push(property.type);
+    const priority=preferences.intent==='owner'?'Outdoor living':null;
+    const ownerFit=Boolean(priority&&property.lifestyle?.includes(priority));
+    if(ownerFit)reasons.push('Outdoor living for day-to-day use');
+    if(preferences.intent==='investment')reasons.push('Compare practical features; rental returns are not estimated');
+    return {property,reasons:[...new Set(reasons.length?reasons:['Matches the selected market'])],score:reasons.length-baseline};
+  }).sort((a,b)=>b.score-a.score||a.property.price-b.property.price);
+}
+
+export function amortise(principal,annualRate,years,frequency){
+  const rate=annualRate/(100*frequency);
+  const count=years*frequency;
+  const payment=rate?principal*rate/-Math.expm1(-count*Math.log1p(rate)):principal/count;
+  let balance=principal;
+  const balances=[balance];
+  const annual=[];
+  let paidInterest=0, yearInterest=0, yearPrincipal=0;
+  for(let i=1;i<=count;i++){
+    const interest=balance*rate;
+    const capital=Math.min(balance,Math.max(0,payment-interest));
+    balance=Math.max(0,balance-capital);
+    paidInterest+=interest;
+    yearInterest+=interest;
+    yearPrincipal+=capital;
+    if(i%frequency===0){
+      balances.push(i===count?0:balance);
+      annual.push({interest:yearInterest,principal:yearPrincipal,balance:i===count?0:balance});
+      yearInterest=0;yearPrincipal=0;
+    }
+  }
+  return {payment,paidInterest,balances,annual};
 }

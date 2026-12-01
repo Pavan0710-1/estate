@@ -1,21 +1,477 @@
 {
   "properties": [
-    {"id":"the-sandstone-house","title":"The Sandstone House","suburb":"Mosman","postcode":"2088","address":"18 Banksia Rise","status":"sale","luxury":true,"featured":true,"type":"House","price":3850000,"beds":4,"baths":3,"parking":2,"area":418,"image":"sandstone","gallery":["sandstone","hero","interior","kitchen"],"agent":"mia","features":["Pool","Water views","Garden","Study"],"coordinates":[63,35],"description":"Built around a quiet sandstone courtyard, this contemporary home follows the slope towards the harbour. Deep eaves and operable timber screens temper the afternoon sun, while full-height glass opens the living spaces to the pool and garden.","amenities":["Balmoral Beach","Mosman Village","Taronga Zoo Wharf"],"inspections":[{"day":"Saturday","time":"10:00 am"},{"day":"Wednesday","time":"5:30 pm"}]},
-    {"id":"tallow-house","title":"Tallow House","suburb":"Bondi","postcode":"2026","address":"7 Tallow Lane","status":"sale","luxury":true,"featured":true,"type":"House","price":2900000,"beds":3,"baths":2,"parking":2,"area":254,"image":"tallow","gallery":["tallow","interior","kitchen"],"agent":"alex","features":["Garden","Study","Air conditioning"],"coordinates":[85,67],"description":"A coastal home with a restrained palette of white render, pale oak and native planting. The living room opens to a sheltered courtyard, with a separate upstairs retreat for work or reading.","amenities":["Bondi Beach","Hall Street shops","Bondi to Coogee walk"],"inspections":[{"day":"Saturday","time":"12:00 pm"}]},
-    {"id":"the-paddington-terrace","title":"The Paddington Terrace","suburb":"Paddington","postcode":"2021","address":"42 Fig Street","status":"sale","luxury":false,"featured":true,"type":"Terrace","price":2150000,"beds":3,"baths":2,"parking":1,"area":168,"image":"terrace","gallery":["terrace","kitchen","interior"],"agent":"mia","features":["Garden","Study"],"coordinates":[57,70],"description":"A restored Victorian terrace with a deep rear garden and a contemporary kitchen. Original cornices and timber floors trace the older rooms, while a light-filled addition gives the home space to gather.","amenities":["Five Ways","Paddington Markets","Centennial Park"],"inspections":[{"day":"Sunday","time":"11:30 am"}]},
-    {"id":"the-harbour-residence","title":"The Harbour Residence","suburb":"Mosman","postcode":"2088","address":"6/14 Wattle Walk","status":"rent","luxury":true,"featured":false,"type":"Apartment","price":1250,"beds":2,"baths":2,"parking":1,"area":124,"image":"interior","gallery":["interior","kitchen","hero"],"agent":"alex","features":["Water views","Air conditioning","Balcony"],"coordinates":[68,39],"description":"Quiet interiors and a broad harbour outlook define this apartment. A generous balcony extends the living space, and two well-separated bedrooms offer flexibility for guests or working from home.","amenities":["Balmoral Beach","Mosman Village","Mosman Bay Wharf"],"inspections":[{"day":"Thursday","time":"5:00 pm"}]},
-    {"id":"fig-tree-terrace","title":"Fig Tree Terrace","suburb":"Paddington","postcode":"2021","address":"28 Fig Street","status":"sold","luxury":false,"featured":false,"type":"Terrace","price":2360000,"beds":3,"baths":2,"parking":1,"area":177,"image":"terrace","gallery":["terrace","kitchen"],"agent":"mia","features":["Garden"],"coordinates":[53,74],"description":"A fictional recently sold terrace, with original iron lacework and a private garden courtyard.","amenities":["Five Ways","Paddington Markets"],"inspections":[]},
-    {"id":"the-grove","title":"The Grove","suburb":"Woollahra","postcode":"2025","address":"9 Paperbark Avenue","status":"development","luxury":true,"featured":false,"type":"Apartment","price":1850000,"beds":3,"baths":2,"parking":2,"area":152,"image":"grove","gallery":["grove","kitchen","interior"],"agent":"alex","features":["Garden","Balcony","Air conditioning"],"coordinates":[69,74],"description":"A demonstration development of garden apartments and upper-level residences, centred on a landscaped courtyard. A material palette of brick, stone and timber reflects the leafy Woollahra setting.","amenities":["Queen Street village","Centennial Park","Edgecliff Station"],"inspections":[{"day":"Saturday","time":"2:00 pm"}]},
-    {"id":"the-oak-apartment","title":"The Oak Apartment","suburb":"Woollahra","postcode":"2025","address":"4/21 Banksia Lane","status":"leased","luxury":false,"featured":false,"type":"Apartment","price":830,"beds":2,"baths":1,"parking":1,"area":89,"image":"kitchen","gallery":["kitchen","interior"],"agent":"alex","features":["Air conditioning","Balcony"],"coordinates":[72,77],"description":"A fictional leased apartment with oak joinery, a sheltered balcony and an open living area.","amenities":["Queen Street village","Edgecliff Station"],"inspections":[]}
+    {
+      "id": "the-sandstone-house",
+      "title": "The Sandstone House",
+      "suburb": "Mosman",
+      "postcode": "2088",
+      "address": "18 Banksia Rise",
+      "status": "sale",
+      "luxury": true,
+      "featured": true,
+      "type": "House",
+      "price": 3850000,
+      "beds": 4,
+      "baths": 3,
+      "parking": 2,
+      "area": 418,
+      "image": "sandstone",
+      "gallery": [
+        "sandstone-editorial",
+        "hero",
+        "residence-interior",
+        "kitchen"
+      ],
+      "agent": "mia",
+      "features": [
+        "Pool",
+        "Water views",
+        "Garden",
+        "Study"
+      ],
+      "coordinates": [
+        63,
+        35
+      ],
+      "description": "Built around a quiet sandstone courtyard, this contemporary home follows the slope towards the harbour. Deep eaves and operable timber screens temper the afternoon sun, while full-height glass opens the living spaces to the pool and garden.",
+      "amenities": [
+        "Balmoral Beach",
+        "Mosman Village",
+        "Taronga Zoo Wharf"
+      ],
+      "inspections": [
+        {
+          "day": "Saturday",
+          "time": "10:00 am"
+        },
+        {
+          "day": "Wednesday",
+          "time": "5:30 pm"
+        }
+      ],
+      "land": 684,
+      "style": "Contemporary modernist",
+      "lifestyle": [
+        "Harbour",
+        "Outdoor living",
+        "Work from home"
+      ],
+      "materials": [
+        "Sydney sandstone",
+        "Bronze glazing",
+        "Smoked oak"
+      ],
+      "layout": "sandstone"
+    },
+    {
+      "id": "tallow-house",
+      "title": "Tallow House",
+      "suburb": "Bondi",
+      "postcode": "2026",
+      "address": "7 Tallow Lane",
+      "status": "sale",
+      "luxury": true,
+      "featured": true,
+      "type": "House",
+      "price": 2900000,
+      "beds": 3,
+      "baths": 2,
+      "parking": 2,
+      "area": 254,
+      "image": "tallow",
+      "gallery": [
+        "tallow",
+        "interior",
+        "kitchen"
+      ],
+      "agent": "alex",
+      "features": [
+        "Garden",
+        "Study",
+        "Air conditioning"
+      ],
+      "coordinates": [
+        85,
+        67
+      ],
+      "description": "A coastal home with a restrained palette of white render, pale oak and native planting. The living room opens to a sheltered courtyard, with a separate upstairs retreat for work or reading.",
+      "amenities": [
+        "Bondi Beach",
+        "Hall Street shops",
+        "Bondi to Coogee walk"
+      ],
+      "inspections": [
+        {
+          "day": "Saturday",
+          "time": "12:00 pm"
+        }
+      ],
+      "land": 375,
+      "style": "Coastal modern",
+      "lifestyle": [
+        "Coastal",
+        "Outdoor living",
+        "Work from home"
+      ],
+      "materials": [
+        "White masonry",
+        "Pale oak",
+        "Linen"
+      ],
+      "layout": "coastal"
+    },
+    {
+      "id": "the-paddington-terrace",
+      "title": "The Paddington Terrace",
+      "suburb": "Paddington",
+      "postcode": "2021",
+      "address": "42 Fig Street",
+      "status": "sale",
+      "luxury": false,
+      "featured": true,
+      "type": "Terrace",
+      "price": 2150000,
+      "beds": 3,
+      "baths": 2,
+      "parking": 1,
+      "area": 168,
+      "image": "terrace",
+      "gallery": [
+        "terrace",
+        "kitchen",
+        "interior"
+      ],
+      "agent": "mia",
+      "features": [
+        "Garden",
+        "Study"
+      ],
+      "coordinates": [
+        57,
+        70
+      ],
+      "description": "A restored Victorian terrace with a deep rear garden and a contemporary kitchen. Original cornices and timber floors trace the older rooms, while a light-filled addition gives the home space to gather.",
+      "amenities": [
+        "Five Ways",
+        "Paddington Markets",
+        "Centennial Park"
+      ],
+      "inspections": [
+        {
+          "day": "Sunday",
+          "time": "11:30 am"
+        }
+      ],
+      "land": 192,
+      "style": "Victorian terrace",
+      "lifestyle": [
+        "Village living",
+        "Outdoor living",
+        "Work from home"
+      ],
+      "materials": [
+        "Iron lacework",
+        "Painted brick",
+        "Restored timber"
+      ],
+      "layout": "terrace"
+    },
+    {
+      "id": "the-harbour-residence",
+      "title": "The Harbour Residence",
+      "suburb": "Mosman",
+      "postcode": "2088",
+      "address": "6/14 Wattle Walk",
+      "status": "rent",
+      "luxury": true,
+      "featured": false,
+      "type": "Apartment",
+      "price": 1250,
+      "beds": 2,
+      "baths": 2,
+      "parking": 1,
+      "area": 124,
+      "image": "interior",
+      "gallery": [
+        "interior",
+        "kitchen",
+        "hero"
+      ],
+      "agent": "alex",
+      "features": [
+        "Water views",
+        "Air conditioning",
+        "Balcony"
+      ],
+      "coordinates": [
+        68,
+        39
+      ],
+      "description": "Quiet interiors and a broad harbour outlook define this apartment. A generous balcony extends the living space, and two well-separated bedrooms offer flexibility for guests or working from home.",
+      "amenities": [
+        "Balmoral Beach",
+        "Mosman Village",
+        "Mosman Bay Wharf"
+      ],
+      "inspections": [
+        {
+          "day": "Thursday",
+          "time": "5:00 pm"
+        }
+      ],
+      "land": null,
+      "style": "Contemporary modernist",
+      "lifestyle": [
+        "Harbour",
+        "Village living"
+      ],
+      "materials": [
+        "Oak joinery",
+        "Linen",
+        "Bronze glazing"
+      ],
+      "layout": ""
+    },
+    {
+      "id": "fig-tree-terrace",
+      "title": "Fig Tree Terrace",
+      "suburb": "Paddington",
+      "postcode": "2021",
+      "address": "28 Fig Street",
+      "status": "sold",
+      "luxury": false,
+      "featured": false,
+      "type": "Terrace",
+      "price": 2360000,
+      "beds": 3,
+      "baths": 2,
+      "parking": 1,
+      "area": 177,
+      "image": "terrace",
+      "gallery": [
+        "terrace",
+        "kitchen"
+      ],
+      "agent": "mia",
+      "features": [
+        "Garden"
+      ],
+      "coordinates": [
+        53,
+        74
+      ],
+      "description": "A fictional recently sold terrace, with original iron lacework and a private garden courtyard.",
+      "amenities": [
+        "Five Ways",
+        "Paddington Markets"
+      ],
+      "inspections": [],
+      "land": 200,
+      "style": "Victorian terrace",
+      "lifestyle": [
+        "Village living",
+        "Outdoor living"
+      ],
+      "materials": [
+        "Iron lacework",
+        "Restored timber"
+      ],
+      "layout": ""
+    },
+    {
+      "id": "the-grove",
+      "title": "The Grove",
+      "suburb": "Woollahra",
+      "postcode": "2025",
+      "address": "9 Paperbark Avenue",
+      "status": "development",
+      "luxury": true,
+      "featured": false,
+      "type": "Apartment",
+      "price": 1850000,
+      "beds": 3,
+      "baths": 2,
+      "parking": 2,
+      "area": 152,
+      "image": "grove",
+      "gallery": [
+        "grove",
+        "kitchen",
+        "interior"
+      ],
+      "agent": "alex",
+      "features": [
+        "Garden",
+        "Balcony",
+        "Air conditioning"
+      ],
+      "coordinates": [
+        69,
+        74
+      ],
+      "description": "A demonstration development of garden apartments and upper-level residences, centred on a landscaped courtyard. A material palette of brick, stone and timber reflects the leafy Woollahra setting.",
+      "amenities": [
+        "Queen Street village",
+        "Centennial Park",
+        "Edgecliff Station"
+      ],
+      "inspections": [
+        {
+          "day": "Saturday",
+          "time": "2:00 pm"
+        }
+      ],
+      "land": null,
+      "style": "Contemporary modernist",
+      "lifestyle": [
+        "Village living",
+        "Access to parks"
+      ],
+      "materials": [
+        "Brick",
+        "Natural timber",
+        "Stone"
+      ],
+      "layout": ""
+    },
+    {
+      "id": "the-oak-apartment",
+      "title": "The Oak Apartment",
+      "suburb": "Woollahra",
+      "postcode": "2025",
+      "address": "4/21 Banksia Lane",
+      "status": "leased",
+      "luxury": false,
+      "featured": false,
+      "type": "Apartment",
+      "price": 830,
+      "beds": 2,
+      "baths": 1,
+      "parking": 1,
+      "area": 89,
+      "image": "kitchen",
+      "gallery": [
+        "kitchen",
+        "interior"
+      ],
+      "agent": "alex",
+      "features": [
+        "Air conditioning",
+        "Balcony"
+      ],
+      "coordinates": [
+        72,
+        77
+      ],
+      "description": "A fictional leased apartment with oak joinery, a sheltered balcony and an open living area.",
+      "amenities": [
+        "Queen Street village",
+        "Edgecliff Station"
+      ],
+      "inspections": [],
+      "land": null,
+      "style": "Contemporary modernist",
+      "lifestyle": [
+        "Village living",
+        "Access to parks"
+      ],
+      "materials": [
+        "Oak joinery",
+        "Stone"
+      ],
+      "layout": ""
+    }
   ],
-  "agents":[
-    {"id":"mia","name":"Mia Lawson","role":"Residential sales","bio":"Mia is a fictional agent specialising in character homes and contemporary family residences across Sydney’s east and lower north shore."},
-    {"id":"alex","name":"Alex Chen","role":"Leasing and developments","bio":"Alex is a fictional agent focused on leasing and new developments, with an interest in how architecture shapes everyday life."}
+  "agents": [
+    {
+      "id": "mia",
+      "name": "Mia Lawson",
+      "role": "Residential sales",
+      "bio": "Mia is a fictional agent specialising in character homes and contemporary family residences across Sydney’s east and lower north shore."
+    },
+    {
+      "id": "alex",
+      "name": "Alex Chen",
+      "role": "Leasing and developments",
+      "bio": "Alex is a fictional agent focused on leasing and new developments, with an interest in how architecture shapes everyday life."
+    }
   ],
-  "suburbs":[
-    {"id":"mosman","name":"Mosman","postcode":"2088","image":"hero","description":"Headlands, harbour baths and village shops connect Mosman’s residential streets to the water.","amenities":["Balmoral Beach","Mosman Village","Taronga Zoo Wharf"]},
-    {"id":"bondi","name":"Bondi","postcode":"2026","image":"tallow","description":"Coastal walks and a lively village sit behind one of Sydney’s best-known beaches.","amenities":["Bondi Beach","Hall Street","Bondi to Coogee walk"]},
-    {"id":"paddington","name":"Paddington","postcode":"2021","image":"terrace","description":"Terraces, galleries and pocket parks line the streets between Oxford Street and Five Ways.","amenities":["Five Ways","Paddington Markets","Centennial Park"]},
-    {"id":"woollahra","name":"Woollahra","postcode":"2025","image":"grove","description":"Leafy streets lead to Queen Street’s independent shops and the broad lawns of Centennial Park.","amenities":["Queen Street","Centennial Park","Edgecliff Station"]}
+  "suburbs": [
+    {
+      "id": "mosman",
+      "name": "Mosman",
+      "postcode": "2088",
+      "image": "hero",
+      "description": "Headlands, harbour baths and village shops connect Mosman’s residential streets to the water.",
+      "amenities": [
+        "Balmoral Beach",
+        "Mosman Village",
+        "Taronga Zoo Wharf"
+      ],
+      "guide": {
+        "Architecture": "Harbour-facing apartments, Federation houses and contemporary homes overlook the peninsula.",
+        "Parks and recreation": "Balmoral Beach and the foreshore paths provide places to swim and walk.",
+        "Transport": "Ferries serve Mosman Bay and Taronga Zoo; buses connect the peninsula to nearby centres.",
+        "Shopping and dining": "Browse the shops and cafés around Military Road and Spit Junction.",
+        "Schools and amenities": "Check NSW School Finder for current school catchments. Balmoral and Mosman Village are local destinations."
+      }
+    },
+    {
+      "id": "bondi",
+      "name": "Bondi",
+      "postcode": "2026",
+      "image": "tallow",
+      "description": "Coastal walks and a lively village sit behind one of Sydney’s best-known beaches.",
+      "amenities": [
+        "Bondi Beach",
+        "Hall Street",
+        "Bondi to Coogee walk"
+      ],
+      "guide": {
+        "Architecture": "Low-rise beachside apartments sit alongside contemporary coastal homes.",
+        "Parks and recreation": "Bondi Beach and the coastal walk are local landmarks.",
+        "Transport": "Buses serve Bondi Beach and connect with Bondi Junction.",
+        "Shopping and dining": "Hall Street and Campbell Parade have cafés, dining and shops.",
+        "Schools and amenities": "Check NSW School Finder for current school catchments and the council for beach facilities."
+      }
+    },
+    {
+      "id": "paddington",
+      "name": "Paddington",
+      "postcode": "2021",
+      "image": "terrace",
+      "description": "Terraces, galleries and pocket parks line the streets between Oxford Street and Five Ways.",
+      "amenities": [
+        "Five Ways",
+        "Paddington Markets",
+        "Centennial Park"
+      ],
+      "guide": {
+        "Architecture": "Victorian terraces, iron lacework and narrow frontages characterise many streets.",
+        "Parks and recreation": "The area has pocket parks and access to the Centennial Parklands.",
+        "Transport": "Buses run along Oxford Street.",
+        "Shopping and dining": "Oxford Street and Five Ways have shops, galleries and dining.",
+        "Schools and amenities": "Paddington Markets is a local destination. Check NSW School Finder for current catchments."
+      }
+    },
+    {
+      "id": "woollahra",
+      "name": "Woollahra",
+      "postcode": "2025",
+      "image": "grove",
+      "description": "Leafy streets lead to Queen Street’s independent shops and the broad lawns of Centennial Park.",
+      "amenities": [
+        "Queen Street",
+        "Centennial Park",
+        "Edgecliff Station"
+      ],
+      "guide": {
+        "Architecture": "Terraces, brick apartment buildings and sandstone details line the village streets.",
+        "Parks and recreation": "Centennial Parklands are nearby.",
+        "Transport": "Edgecliff Station serves the surrounding area.",
+        "Shopping and dining": "Queen Street has independent shops and dining.",
+        "Schools and amenities": "Use NSW School Finder for catchments and council directories for local services."
+      }
+    }
   ]
 }

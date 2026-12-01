@@ -21,7 +21,12 @@ export function demoForm(kind, property = '', agent = '') {
   let fields;
   if (kind === 'booking' || kind === 'interest') {
     fields = field('Property',select('property',rows.map(p=>option(p.id,p.title)).join('')));
-    if (kind === 'booking') fields += field('Sample inspection time',select('time',''));
+    if (kind === 'booking') {
+      fields += field('Preferred date','<input type="date" name="date" required>');
+      fields += field('Sample inspection time',select('time',''));
+      fields += field('Inspection type',select('inspectionType',option('Open home','Open home')+option('Private viewing','Private viewing')));
+      fields += field('Optional question','<textarea name="question" maxlength="260" rows="2" placeholder="Please avoid personal information"></textarea>');
+    }
   } else if (kind === 'enquiry') {
     fields = field('Agent',select('agent',agents.map(a=>option(a.id,a.name)).join('')));
     if (p) fields += `<input type="hidden" name="property" value="${p.id}"><p class="caption">Regarding ${e(p.title)}</p>`;
@@ -31,31 +36,59 @@ export function demoForm(kind, property = '', agent = '') {
     if (kind === 'appraisal') fields += field('Property type',select('type',['House','Apartment','Terrace'].map(v=>option(v,v)).join('')));
     if (kind === 'requirements') fields += field('Market',select('market',option('buy','Buy')+option('rent','Rent')))+field('Indicative budget (AUD)','<input name="budget" type="number" min="1" required>');
   }
-  return `<form class="demo-form" data-demo-form="${kind}" data-property-default="${e(p?.id || '')}" data-agent-default="${e(agent || p?.agent || '')}"><h2>${title}</h2><p>${description} This demonstration stays on this page and sends nothing.</p>${fields}<button class="button" type="submit">${kind==='booking'?'Confirm demo booking':'Submit demonstration'} ${icon('arrow',17)}</button><div class="form-result" role="status" tabindex="-1"></div></form>`;
+  return `<form class="demo-form" data-demo-form="${kind}" data-property-default="${e(p?.id || '')}" data-agent-default="${e(agent || p?.agent || '')}"><h2>${title}</h2><p>${description} This demonstration stays on this page and sends nothing.</p>${kind==='booking'?`<div class="booking-fields" data-booking-fields>${fields}<button class="button" type="button" data-booking-review>Review inspection request ${icon('arrow',17)}</button></div><div class="booking-review" hidden data-booking-summary><h3 tabindex="-1">Review your request</h3><dl></dl><div class="experience-controls"><button type="button" class="button outline" data-booking-back>Edit preferences</button><button type="submit" class="button">Confirm demo booking ${icon('arrow',17)}</button></div></div>`:`${fields}<button class="button" type="submit">Submit demonstration ${icon('arrow',17)}</button>`}<div class="form-result" role="status" tabindex="-1"></div></form>`;
 }
 
 export function setupForm(form) {
   if (form.elements.property && form.dataset.propertyDefault) form.elements.property.value = form.dataset.propertyDefault;
   if (form.elements.agent && form.dataset.agentDefault) form.elements.agent.value = form.dataset.agentDefault;
-  if (form.dataset.demoForm === 'booking') updateTimes(form);
+  if (form.dataset.demoForm === 'booking') {
+    const sydneyToday = new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Sydney',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+    form.elements.date.min=sydneyToday;
+    updateTimes(form);
+  }
 }
 export function updateTimes(form) {
   const p = properties.find(p=>p.id===form.elements.property.value);
   form.elements.time.innerHTML = '<option value="">Choose a sample time</option>' + (p?.inspections || []).map(({day,time},i)=>option(String(i),day+' · '+time)).join('');
   form.elements.time.disabled = !p;
 }
+export function bookingStep(form,review){
+  const fields=form.querySelector('[data-booking-fields]');
+  const summary=form.querySelector('[data-booking-summary]');
+  if(review){
+    if(!form.reportValidity())return;
+    const p=properties.find(row=>row.id===form.elements.property.value);
+    const slot=p?.inspections[Number(form.elements.time.value)];
+    if(!slot)return;
+    const date=new Date(form.elements.date.value+'T12:00:00Z').toLocaleDateString('en-AU',{dateStyle:'long',timeZone:'Australia/Sydney'});
+    const items=[['Property',p.title],['Preferred date',date],['Sample time',slot.time],['Inspection type',form.elements.inspectionType.value]];
+    if(form.elements.question.value.trim())items.push(['Question',form.elements.question.value.trim()]);
+    summary.querySelector('dl').innerHTML=items.map(([label,value])=>`<div><dt>${e(label)}</dt><dd>${e(value)}</dd></div>`).join('');
+  }
+  fields.hidden=review;
+  summary.hidden=!review;
+  form.dataset.review=review?'true':'false';
+  if(review)summary.querySelector('h3').focus();
+  else form.elements.property.focus();
+}
 export function submitDemo(form) {
+  if(form.dataset.demoForm==='booking'&&form.dataset.review!=='true'){
+    bookingStep(form,true);
+    return;
+  }
   const p = properties.find(p=>p.id===form.elements.property?.value);
   const result = form.querySelector('.form-result');
   const slot = p?.inspections[Number(form.elements.time?.value)];
   const messages = {
-    booking:slot ? `Demo booking confirmed for ${p.title} on ${slot.day} at ${slot.time}.`:'Choose a property and a sample time.',
+    booking:slot ? `Demo booking confirmed for ${p.title} at ${slot.time}. No actual inspection has been booked.`:'Choose a property and a sample time.',
     interest:p ? `Demo interest registered for ${p.title}.`:'Choose a development.',
     enquiry:'Demo enquiry completed.',
     appraisal:'Demo appraisal request completed.',
     requirements:'Demo property brief completed.',
   };
   result.textContent = messages[form.dataset.demoForm];
+  if(form.dataset.demoForm==='booking')form.querySelector('[data-booking-summary]').hidden=true;
   result.focus();
 }
 
@@ -78,7 +111,8 @@ export function standard(route, subroute, saved, recent) {
         const suburb = suburbs.find(s=>s.id===subroute);
         if (!suburb) return missing();
         const inArea = properties.filter(p=>p.suburb===suburb.name);
-        return `${intro('Suburb guide · NSW '+suburb.postcode,e(suburb.name)+'.',e(suburb.description))}<div class="wrap"><div class="guide-photo">${image(suburb.image,suburb.name+' architectural illustration',true)}</div><section class="section"><h2>Around <em>the suburb.</em></h2><ul class="amenities">${suburb.amenities.map(a=>`<li>${icon('pin',17)} ${e(a)}</li>`).join('')}</ul></section><section class="section"><h2>Demonstration <em>listings.</em></h2><div class="property-grid">${cards(inArea)}</div></section></div>`;
+        return `${intro('Suburb guide · NSW '+suburb.postcode,e(suburb.name)+'.',e(suburb.description))}<div class="wrap"><div class="guide-photo">${image(suburb.image,suburb.name+' architectural illustration',true)}</div><section class="section"><h2>Around <em>the suburb.</em></h2><ul class="amenities">${suburb.amenities.map(a=>`<li><a href="https://www.openstreetmap.org/search?query=${encodeURIComponent(a+', Sydney')}" target="_blank" rel="noopener">${icon('pin',17)} ${e(a)} ${icon('diagonal',13)}</a></li>`).join('')}</ul>
+        <div class="guide-notes">${Object.entries(suburb.guide||{}).map(([title,body])=>`<article><h3>${e(title)}</h3><p>${e(body)}</p></article>`).join('')}</div><p class="caption"><a href="https://schoolfinder.education.nsw.gov.au/">NSW School Finder</a> · <a href="https://transportnsw.info/">Transport for NSW</a></p></section><section class="section"><h2>Demonstration <em>listings.</em></h2><div class="property-grid">${cards(inArea)}</div></section></div>`;
       }
       return `${intro('Suburb guides','A sense of <em>place.</em>','Get to know the Sydney neighbourhoods behind the collection.')}
         <section class="wrap section guide-grid">${suburbs.map(s=>`<article><a href="${href('suburbs/'+s.id)}">${image(s.image,s.name+' architectural illustration')}</a><div><span class="eyebrow">NSW ${s.postcode}</span><h2>${e(s.name)}</h2><p>${e(s.description)}</p>${link('Read the guide','suburbs/'+s.id)}</div></article>`).join('')}</section>`;

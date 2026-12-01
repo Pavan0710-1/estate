@@ -4,14 +4,15 @@ import Lenis from 'lenis';
 
 export function initMotion() {
   gsap.registerPlugin(ScrollTrigger);
-  const lenis = new Lenis({anchors:true, prevent:(node)=>node instanceof HTMLElement && Boolean(node.closest('dialog'))});
+  const lenis=new Lenis({anchors:{duration:.75},smoothWheel:false,prevent:node=>node instanceof HTMLElement&&Boolean(node.closest('dialog'))});
   lenis.on('scroll',ScrollTrigger.update);
   gsap.ticker.add(time=>lenis.raf(time*1000));
-  gsap.from('.hero-copy > *',{y:24,opacity:0,stagger:.11,duration:.8,ease:'power2.out',clearProps:'transform,opacity'});
-  if (document.querySelector('.hero-image')) {
-    gsap.to('.hero-image img',{yPercent:9,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
+  gsap.from('.journey-text h1 em',{y:28,clipPath:'inset(0 0 100% 0)',duration:.85,ease:'power3.out',clearProps:'transform,clipPath'});
+  for(const scene of document.querySelectorAll('[data-mask-scene]')){
+    const image=scene.querySelector('img');
+    if(!image)continue;
+    gsap.fromTo(image,{scale:1.13,yPercent:-2},{scale:1.0,yPercent:2,scrollTrigger:{trigger:scene,start:'top 94%',end:'bottom top',scrub:true}});
+    gsap.fromTo(scene,{clipPath:'inset(0 6% 0 6%)'},{clipPath:'inset(0 0% 0 0%)',scrollTrigger:{trigger:scene,start:'top 99%',end:'top 46%',scrub:true}});
   }
-  gsap.utils.toArray('.featured .property-card, .reveal .editorial-image').forEach(element=>{
-    gsap.from(element,{y:30,opacity:.65,duration:.85,scrollTrigger:{trigger:element,start:'top 94%',once:true}});
-  });
+  gsap.fromTo('.drawing-elevation',{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0%)',scrollTrigger:{trigger:'.architecture-drawing',start:'top 89%',end:'top 45%',scrub:true}});
 }
