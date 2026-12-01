@@ -87,5 +87,19 @@ jobs:
             echo "::error title=GitHub Pages DNS lookup failed::${hostname} did not resolve from the GitHub Actions runner."
             exit 1
           fi
-          echo "::error title=GitHub Pages access check failed::Unable to read the current revision and both pages at ${site}"
+          probe() {
+            local response
+            if response=$(curl -sSL --proto '=https' --max-time 10 -o "$2" -w '%{http_code} %{url_effective}' "$1" 2>&1); then
+              printf '%s' "$response"
+            else
+              printf '%s' "${response//$'\n'/ }"
+            fi
+          }
+          homepage=$(probe "$site" /dev/null)
+          listing=$(probe "${site}buy/" /dev/null)
+          revision=$(probe "${site}build.txt?v=${GITHUB_SHA}" /tmp/estate-pages-revision)
+          if [[ "$revision" == 200\ * ]] && ! grep -Fxq "$GITHUB_SHA" /tmp/estate-pages-revision; then
+            revision+=" (different revision returned)"
+          fi
+          echo "::error title=GitHub Pages access check failed::Homepage: $homepage | Buy: $listing | Revision: $revision"
           exit 1
